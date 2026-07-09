@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import MovieCard from "../Components/MovieCard";
-import { getPopularMovie } from "../Services/api";
+import { getPopularMovie, searchMovie } from "../Services/api";
 
 const Home = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -24,15 +24,30 @@ const Home = () => {
     loadPopularMovies();
   }, []);
 
-  const submitHandle = (e) => {
+  const searchHandle = async (e) => {
     e.preventDefault();
+    if (!searchQuery.trim()) return;
+    if (loading) return;
+
+    setLoading(true);
+    try {
+      const searchResult = await searchMovie(searchQuery);
+      setMovieList(searchResult);
+      setError(null);
+    } catch (err) {
+      console.log(err);
+      setError("Failed to search movies...");
+    } finally {
+      setLoading(false);
+    }
+
     setSearchQuery("");
   };
 
   return (
     <div className="w-full box-border py-4 sm:py-8">
       <form
-        onSubmit={submitHandle}
+        onSubmit={searchHandle}
         className="max-w-150 flex gap-4 px-4 box-border mx-auto mb-4 sm:mb-8"
       >
         <input
@@ -55,12 +70,9 @@ const Home = () => {
         <div className="">Loading...</div>
       ) : (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6 p-4 w-full box-border">
-          {movieList.map(
-            (movie) =>
-              movie.title.toLowerCase().startsWith(searchQuery) && (
-                <MovieCard movie={movie} key={movie.id} />
-              ),
-          )}
+          {movieList.map((movie) => (
+            <MovieCard movie={movie} key={movie.id} />
+          ))}
         </div>
       )}
     </div>
