@@ -1,7 +1,17 @@
 import React from "react";
+import { useMovieContext } from "../Contexts/MovieContext";
 
 const MovieCard = ({ movie }) => {
-  const releaseYear = movie.release_date
+  const {isFavourite, addToFavourites, removeFromFavourites} = useMovieContext();
+  const favourite = isFavourite(movie.id);
+ 
+  const onFavouriteClick = (e) =>{
+    e.preventDefault()
+    if(favourite) removeFromFavourites(movie.id)
+    else addToFavourites(movie)
+  }
+
+  const releaseYear = movie.release_date  
     ? movie.release_date.split("-")[0]
     : "TBA";
 
@@ -18,8 +28,9 @@ const MovieCard = ({ movie }) => {
           {releaseYear}
         </div>
         <button
-          className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-slate-950/70 text-lg text-white shadow-lg shadow-black/20 transition duration-200 hover:bg-sky-400 hover:text-slate-950"
+          className={`absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-slate-950/70 text-lg ${favourite ? 'text-red-700' : 'text-white'}  shadow-lg shadow-black/20 transition duration-200 hover:bg-sky-400`}
           aria-label="Add to favourites"
+          onClick={onFavouriteClick}
         >
           ❤︎
         </button>
